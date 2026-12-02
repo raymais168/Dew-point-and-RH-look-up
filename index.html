@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Dew Point, Depression & RH Calculator (0–55 °C)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 680px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .mode-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .mode-badge.low {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .mode-badge.high {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+    .reset-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+    }
+    .reset-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    .box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .box.result-box {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .box.rounded-temp-box {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .box.rounded-dep-box {
+      background: #fefce8;
+      border-color: #fde047;
+    }
+    .box.dewpoint-box {
+      background: #faf5ff;
+      border-color: #d8b4fe;
+    }
+    .box.rounded-dp-box {
+      background: #fdf4ff;
+      border-color: #f0abfc;
+    }
+    .box.rh-box {
+      background: #ecfeff;
+      border-color: #67e8f9;
+    }
+    label, .lbl {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+    input[type="text"] {
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    input[type="text"]:focus {
+      outline: 2px solid #2563eb;
+      border-color: #2563eb;
+    }
+    .action-btn {
+      padding: 11px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .action-btn:hover {
+      background: #1d4ed8;
+    }
+    .action-btn.lookup-btn {
+      background: #0f766e;
+    }
+    .action-btn.lookup-btn:hover {
+      background: #115e59;
+    }
+    .action-btn.rh-btn {
+      background: #0369a1;
+    }
+    .action-btn.rh-btn:hover {
+      background: #075985;
+    }
+    .result-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .rounded-temp-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #15803d;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .rounded-dep-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #a16207;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .dewpoint-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #6b21a8;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .rounded-dp-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #a21caf;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .rh-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0e7490;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    .err {
+      color: #b91c1c;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header-bar">
+      <div class="header-left">
+        <span class="header-title">Dew Point, Depression & RH Look-up</span>
+        <span class="mode-badge" id="modeBadge">.</span>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn" title="Clear all inputs and results">Reset</button>
+    </div>
+
+    <div class="row">
+      <div class="box">
+        <label for="dryBulb">Dry Bulb Temperature (°C)</label>
+        <input type="text" id="dryBulb" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 28.4 or 34.2" />
+      </div>
+      <div class="box">
+        <label for="wetBulb">Wet Bulb Temperature (°C)</label>
+        <input type="text" id="wetBulb" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="e.g. 24.1 or 27.6" />
+      </div>
+    </div>
+
+    <button type="button" class="action-btn" id="calcBtn">Calculate</button>
+
+    <div class="box result-box">
+      <span class="lbl">Depression (Dry Bulb - Wet Bulb)</span>
+      <div class="result-val" id="depressionBox">—</div>
+    </div>
+
+    <div class="box rounded-dep-box">
+      <span class="lbl">Rounded Depression (0–0.4 Down / ≥ 0.5 Up)</span>
+      <div class="rounded-dep-val" id="roundedDepBox">—</div>
+    </div>
+
+    <div class="box rounded-temp-box">
+      <span class="lbl">Rounded Temperature</span>
+      <div class="rounded-temp-val" id="roundedTempBox">—</div>
+    </div>
+
+    <button type="button" class="action-btn lookup-btn" id="lookupBtn">DewPoint Look up</button>
+
+    <div class="row">
+      <div class="box dewpoint-box">
+        <span class="lbl" id="dewPointLbl">Dew Point Look-Up Value</span>
+        <div class="dewpoint-val" id="dewPointLookupBox">—</div>
+      </div>
+      <div class="box rounded-dp-box">
+        <span class="lbl">Rounded Dew Point (Odd.5 Down / Even.5 Up)</span>
+        <div class="rounded-dp-val" id="roundedDewPointBox">—</div>
+      </div>
+    </div>
+
+    <button type="button" class="action-btn rh-btn" id="rhLookupBtn">Relative Humidity Look up</button>
+
+    <div class="box rh-box">
+      <span class="lbl" id="rhLbl">Relative Humidity Look-Up Value (EC 106: Rounded Dry Bulb & Rounded Dew Point)</span>
+      <div class="rh-val" id="rhLookupBox">—</div>
+    </div>
+  </div>
+
+  <!-- Linked external lookup tables -->
+  <script src="dewpoint_lookup_table.js"></script>
+  <script src="rh_lookup_table.js"></script>
+
+  <script>
+    let activeMode = null;            // "low" (<= 32) or "high" (> 32)
+    let lastRoundedTemp = null;         // Table-step rounded temp for Dew Point lookup
+    let lastWholeRoundedTemp = null;    // Whole-degree rounded temp for EC 106 RH lookup
+    let lastTableDepression = null;     // Depression aligned to table step (0.1° low, 0.5° high)
+    let lastRoundedDewPoint = null;
+
+    function sanitize(el) {
+      const cleaned = el.value.replace(/[^0-9.-]/g, "");
+      if (el.value !== cleaned) {
+        el.value = cleaned;
+      }
+    }
+
+    // Half-step rounding (.0-.2 -> .0, .3-.7 -> .5, .8-.9 -> +1.0)
+    function roundCustomHalfStep(val) {
+      const sign = val < 0 ? -1 : 1;
+      const absVal = Math.abs(val);
+      const base = Math.floor(absVal);
+      const frac = Math.round((absVal - base) * 1000) / 1000;
+
+      let roundedAbs;
+      if (frac <= 0.2) {
+        roundedAbs = base;
+      } else if (frac <= 0.7) {
+        roundedAbs = base + 0.5;
+      } else {
+        roundedAbs = base + 1.0;
+      }
+
+      const result = sign * roundedAbs;
+      return Number((Math.abs(result) < 1e-9 ? 0 : result).toFixed(1));
+    }
+
+    // Standard whole-degree rounding (0-0.4 down, >= 0.5 up)
+    function roundWhole(val) {
+      const sign = val < 0 ? -1 : 1;
+      const absVal = Math.abs(val);
+      const base = Math.floor(absVal);
+      const frac = Math.round((absVal - base) * 1000) / 1000;
+
+      const roundedAbs = frac < 0.5 ? base : base + 1;
+      const result = sign * roundedAbs;
+      return Math.abs(result) < 1e-9 ? 0 : result;
+    }
+
+    // Dew Point-only rounding:
+    // - Strictly for .5: if integer part is odd -> round down; if even -> round up
+    // - All other decimals: standard 0-0.4 down / >= 0.5 up rule
+    function roundDewPoint(val) {
+      const sign = val < 0 ? -1 : 1;
+      const absVal = Math.abs(val);
+      const base = Math.floor(absVal);
+      const frac = Math.round((absVal - base) * 1000) / 1000;
+
+      let roundedAbs;
+      if (Math.abs(frac - 0.5) < 1e-6) {
+        const isEven = base % 2 === 0;
+        roundedAbs = isEven ? base + 1 : base;
+      } else {
+        roundedAbs = frac < 0.5 ? base : base + 1;
+      }
+
+      const result = sign * roundedAbs;
+      return Math.abs(result) < 1e-9 ? 0 : result;
+    }
+
+    function lookupLowTable(T, D) {
+      if (Number.isNaN(T) || Number.isNaN(D) || T < 0 || T > 32 || D < 0 || D > 11.9) {
+        return { error: "Out of 0–32 °C table range (T: 0–32 °C, Dep: 0–11.9 °C)" };
+      }
+
+      const rIdx = LOW_TEMPERATURES.findIndex(t => Math.abs(t - T) < 1e-6);
+      const cIdx = LOW_DEPRESSIONS.findIndex(d => Math.abs(d - D) < 1e-6);
+
+      if (rIdx === -1 || cIdx === -1) {
+        return { error: "No matching row/column in 0–32 °C table" };
+      }
+
+      const row = LOW_MATRIX[rIdx];
+      const val = (row && cIdx < row.length) ? row[cIdx] : null;
+      if (val === null || val === undefined) {
+        return { error: "N/A in 0–32 °C lookup table" };
+      }
+
+      return { value: Number(val) };
+    }
+
+    function lookupHighTable(T, D) {
+      if (Number.isNaN(T) || Number.isNaN(D) || T < 32 || T > 55 || D < 0 || D > 39.5) {
+        return { error: "Out of >32–55 °C table range (T: 32–55 °C, Dep: 0–39.5 °C)" };
+      }
+
+      const rIdx = HIGH_TEMPERATURES.findIndex(t => t === T);
+      const cIdx = HIGH_DEPRESSIONS.findIndex(d => Math.abs(d - D) < 1e-6);
+
+      if (rIdx === -1 || cIdx === -1) {
+        return { error: "No matching row/column in 32–55 °C table" };
+      }
+
+      const row = HIGH_MATRIX[rIdx];
+      const val = (row && cIdx < row.length) ? row[cIdx] : null;
+      if (val === null || val === undefined) {
+        return { error: "No entry in 32–55 °C table for this combination" };
+      }
+
+      return { value: Number(val) };
+    }
+
+    function setModeBadge(mode) {
+      const badge = document.getElementById("modeBadge");
+      const dpLbl = document.getElementById("dewPointLbl");
+      if (mode === "low") {
+        badge.textContent = "Active Table: 0–32 °C (0.5° T / 0.1° Dep)";
+        badge.className = "mode-badge low";
+        dpLbl.textContent = "Dew Point Look-Up Value (0–32 °C Table)";
+      } else if (mode === "high") {
+        badge.textContent = "Active Table: >32–55 °C (1° T / 0.5° Dep)";
+        badge.className = "mode-badge high";
+        dpLbl.textContent = "Dew Point Look-Up Value (32–55 °C Table)";
+      } else {
+        badge.textContent = "Auto Table: 0–32 °C / > 32–55 °C";
+        badge.className = "mode-badge";
+        dpLbl.textContent = "Dew Point Look-Up Value";
+      }
+    }
+
+    function updateRoundedTemperature() {
+      const dryEl = document.getElementById("dryBulb");
+      const rTempEl = document.getElementById("roundedTempBox");
+      sanitize(dryEl);
+
+      const rawDry = dryEl.value.trim();
+      if (rawDry === "" || rawDry === "-" || rawDry === ".") {
+        rTempEl.textContent = "—";
+        rTempEl.className = "rounded-temp-val";
+        lastRoundedTemp = null;
+        lastWholeRoundedTemp = null;
+        activeMode = null;
+        setModeBadge(null);
+        return;
+      }
+
+      const dry = Number(rawDry);
+      if (Number.isNaN(dry)) {
+        rTempEl.textContent = "Invalid number";
+        rTempEl.className = "rounded-temp-val err";
+        lastRoundedTemp = null;
+        lastWholeRoundedTemp = null;
+        activeMode = null;
+        setModeBadge(null);
+        return;
+      }
+
+      lastWholeRoundedTemp = roundWhole(dry);
+
+      if (dry > 32) {
+        activeMode = "high";
+        lastRoundedTemp = lastWholeRoundedTemp;
+        rTempEl.textContent = `${lastRoundedTemp} °C`;
+      } else {
+        activeMode = "low";
+        const rTemp = roundCustomHalfStep(dry);
+        lastRoundedTemp = rTemp;
+        rTempEl.textContent = `${rTemp.toFixed(1)} °C`;
+      }
+      rTempEl.className = "rounded-temp-val";
+      setModeBadge(activeMode);
+    }
+
+    function calculateAll() {
+      const dryEl = document.getElementById("dryBulb");
+      const wetEl = document.getElementById("wetBulb");
+      const depEl = document.getElementById("depressionBox");
+      const rDepEl = document.getElementById("roundedDepBox");
+
+      sanitize(dryEl);
+      sanitize(wetEl);
+      updateRoundedTemperature();
+
+      const rawDry = dryEl.value.trim();
+      const rawWet = wetEl.value.trim();
+
+      if (rawDry === "" || rawWet === "" || rawDry === "-" || rawWet === "-" || rawDry === "." || rawWet === ".") {
+        depEl.textContent = "Enter both temperatures";
+        depEl.className = "result-val err";
+        rDepEl.textContent = "—";
+        rDepEl.className = "rounded-dep-val";
+        lastTableDepression = null;
+        return null;
+      }
+
+      const dry = Number(rawDry);
+      const wet = Number(rawWet);
+
+      if (Number.isNaN(dry) || Number.isNaN(wet)) {
+        depEl.textContent = "Invalid number";
+        depEl.className = "result-val err";
+        rDepEl.textContent = "—";
+        rDepEl.className = "rounded-dep-val";
+        lastTableDepression = null;
+        return null;
+      }
+
+      const depression = Number((dry - wet).toFixed(4));
+      depEl.textContent = `${depression} °C`;
+      depEl.className = "result-val";
+
+      // Rounded Depression box: 0-0.4 down, >= 0.5 up
+      const rDepDisplay = roundWhole(depression);
+      rDepEl.textContent = `${rDepDisplay} °C`;
+      rDepEl.className = "rounded-dep-val";
+
+      // Table column depression: 0.5° half-step for >32°C table, 0.1° for 0-32°C table
+      lastTableDepression = activeMode === "high"
+        ? roundCustomHalfStep(depression)
+        : Number(depression.toFixed(1));
+
+      return { dry, wet, depression };
+    }
+
+    function performDewPointLookup() {
+      const dpBox = document.getElementById("dewPointLookupBox");
+      const rDpBox = document.getElementById("roundedDewPointBox");
+      calculateAll();
+
+      if (lastRoundedTemp === null || lastTableDepression === null || activeMode === null) {
+        dpBox.textContent = "Enter valid Dry & Wet Bulb first";
+        dpBox.className = "dewpoint-val err";
+        rDpBox.textContent = "—";
+        rDpBox.className = "rounded-dp-val";
+        lastRoundedDewPoint = null;
+        return null;
+      }
+
+      const res = activeMode === "high"
+        ? lookupHighTable(lastRoundedTemp, lastTableDepression)
+        : lookupLowTable(lastRoundedTemp, lastTableDepression);
+
+      if (res.error) {
+        dpBox.textContent = res.error;
+        dpBox.className = "dewpoint-val err";
+        rDpBox.textContent = "—";
+        rDpBox.className = "rounded-dp-val";
+        lastRoundedDewPoint = null;
+        return null;
+      }
+
+      dpBox.textContent = `${res.value.toFixed(1)} °C`;
+      dpBox.className = "dewpoint-val";
+
+      const rDp = roundDewPoint(res.value);
+      lastRoundedDewPoint = rDp;
+      rDpBox.textContent = `${rDp} °C`;
+      rDpBox.className = "rounded-dp-val";
+
+      return res.value;
+    }
+
+    function performRHLookup() {
+      const rhBox = document.getElementById("rhLookupBox");
+      const rhLbl = document.getElementById("rhLbl");
+      const dpVal = performDewPointLookup();
+
+      if (dpVal === null || lastWholeRoundedTemp === null || lastRoundedDewPoint === null) {
+        rhBox.textContent = "Valid Dew Point required first";
+        rhBox.className = "rh-val err";
+        return;
+      }
+
+      rhLbl.textContent = `Relative Humidity Look-Up Value (EC 106: Dry Bulb ${lastWholeRoundedTemp} °C & Dew Point ${lastRoundedDewPoint} °C)`;
+
+      const res = lookupRHTable(lastWholeRoundedTemp, lastRoundedDewPoint);
+      if (res.error) {
+        rhBox.textContent = res.error;
+        rhBox.className = "rh-val err";
+      } else {
+        rhBox.textContent = `${res.value} %`;
+        rhBox.className = "rh-val";
+      }
+    }
+
+    function resetAll() {
+      document.getElementById("dryBulb").value = "";
+      document.getElementById("wetBulb").value = "";
+
+      const depEl = document.getElementById("depressionBox");
+      depEl.textContent = "—";
+      depEl.className = "result-val";
+
+      const rDepEl = document.getElementById("roundedDepBox");
+      rDepEl.textContent = "—";
+      rDepEl.className = "rounded-dep-val";
+
+      const rTempEl = document.getElementById("roundedTempBox");
+      rTempEl.textContent = "—";
+      rTempEl.className = "rounded-temp-val";
+
+      const dpBox = document.getElementById("dewPointLookupBox");
+      dpBox.textContent = "—";
+      dpBox.className = "dewpoint-val";
+
+      const rDpBox = document.getElementById("roundedDewPointBox");
+      rDpBox.textContent = "—";
+      rDpBox.className = "rounded-dp-val";
+
+      const rhBox = document.getElementById("rhLookupBox");
+      rhBox.textContent = "—";
+      rhBox.className = "rh-val";
+
+      document.getElementById("rhLbl").textContent =
+        "Relative Humidity Look-Up Value (EC 106: Rounded Dry Bulb & Rounded Dew Point)";
+
+      activeMode = null;
+      lastRoundedTemp = null;
+      lastWholeRoundedTemp = null;
+      lastTableDepression = null;
+      lastRoundedDewPoint = null;
+      setModeBadge(null);
+      document.getElementById("dryBulb").focus();
+    }
+
+    const dryInputEl = document.getElementById("dryBulb");
+    const wetInputEl = document.getElementById("wetBulb");
+
+    dryInputEl.addEventListener("input", () => {
+      sanitize(dryInputEl);
+      updateRoundedTemperature();
+    });
+
+    wetInputEl.addEventListener("input", () => {
+      sanitize(wetInputEl);
+    });
+
+    [dryInputEl, wetInputEl].forEach(el => {
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          calculateAll();
+        }
+      });
+    });
+
+    document.getElementById("calcBtn").addEventListener("click", calculateAll);
+    document.getElementById("lookupBtn").addEventListener("click", performDewPointLookup);
+    document.getElementById("rhLookupBtn").addEventListener("click", performRHLookup);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(err =>
+          console.error("Service worker registration failed:", err)
+        );
+      });
+    }
+  </script>
+</body>
+</html>
